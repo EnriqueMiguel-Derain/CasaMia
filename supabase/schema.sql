@@ -1,0 +1,90 @@
+-- Casa Mia initial schema. Run in Supabase SQL Editor as project owner.
+create extension if not exists pgcrypto;
+create extension if not exists btree_gist;
+create type public.app_role as enum ('guest','admin');
+create type public.reservation_state as enum ('Pending','Confirmed','Checked-In','Checked-Out','Cancelled');
+create type public.payment_state as enum ('Unpaid','Pending Payment','Paid','Refunded');
+create table public.profiles(
+ id uuid primary key references auth.users(id) on delete cascade,
+ full_name text not null default '', email text not null unique,
+ phone_number text, address text, role public.app_role not null default 'guest',
+ created_at timestamptz not null default now()
+);
+create table public.room_categories(
+ id uuid primary key default gen_random_uuid(), name text not null unique,
+ description text not null default '', price_per_night numeric(10,2) not null check(price_per_night>=0),
+ max_occupancy int not null check(max_occupancy between 1 and 20), amenities text[] not null default '{}',
+ image_url text, active boolean not null default true, sort_order int not null default 0
+);
+create table public.rooms(
+ id uuid primary key default gen_random_uuid(), room_number text not null unique,
+ category_id uuid not null references public.room_categories(id),
+ availability_status text not null default 'Available' check(availability_status in ('Available','Maintenance','Inactive')),
+ created_at timestamptz not null default now()
+);
+create table public.reservations(
+ id uuid primary key default gen_random_uuid(), reservation_reference text not null unique,
+ guest_id uuid not null references public.profiles(id), room_id uuid not null references public.rooms(id),
+ guest_name text not null, arrival_date date not null, departure_date date not null,
+ number_of_guests int not null check(number_of_guests>0), total_nights int not null check(total_nights>0),
+ total_amount numeric(12,2) not null check(total_amount>=0), payment_method text not null check(payment_method in ('Cash','GCash (simulated)','Maya (simulated)','Credit card (simulated)')),
+ reservation_status public.reservation_state not null default 'Pending', payment_status public.payment_state not null default 'Unpaid',
+ created_at timestamptz not null default now(), check(departure_date>arrival_date)
+);
+-- PostgreSQL exclusion constraint makes confirmed / occupied dates conflict-safe, including concurrent writes.
+alter table public.reservations add constraint reservation_no_overlap exclude using gist
+ (room_id with =, daterange(arrival_date,departure_date,'[)') with &&)
+ where (reservation_status in ('Confirmed','Checked-In'));
+create index reservations_guest_idx on public.reservations(guest_id,created_at desc);
+create index reservations_dates_idx on public.reservations(arrival_date,departure_date);
+create table public.payments(
+ id uuid primary key default gen_random_uuid(), reservation_id uuid not null references public.reservations(id) on delete cascade,
+ transaction_reference text not null unique, payment_method text not null, amount numeric(12,2) not null check(amount>=0),
+ payment_status public.payment_state not null default 'Unpaid', payment_date timestamptz, created_at timestamptz not null default now()
+);
+create table public.conversations(
+ id uuid primary key default gen_random_uuid(), guest_id uuid not null references public.profiles(id) on delete cascade,
+ created_at timestamptz not null default now(), updated_at timestamptz not null default now()
+);
+create unique index one_conversation_per_guest on public.conversations(guest_id);
+create table public.messages(
+ id uuid primary key default gen_random_uuid(), conversation_id uuid not null references public.conversations(id) on delete cascade,
+ sender_id uuid not null references public.profiles(id), message_content text not null check(length(trim(message_content)) between 1 and 4000),
+ is_read boolean not null default false, created_at timestamptz not null default now()
+);
+create index messages_conversation_idx on public.messages(conversation_id,created_at);
+create table public.notifications(
+ id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade,
+ title text not null, message text not null, is_read boolean not null default false, created_at timestamptz not null default now()
+);
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path=public as $$
+ select exists(select 1 from public.profiles where id=auth.uid() and role='admin')
+$$;
+revoke all on function public.is_admin() from public; grant execute on function public.is_admin() to authenticated;
+create or replace function public.on_signup() returns trigger language plpgsql security definer set search_path=public as $$
+begin insert into public.profiles(id,full_name,email,role) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),new.email,'guest'); return new; end $$;
+create trigger auth_user_profile after insert on auth.users for each row execute function public.on_signup();
+create or replace function public.create_reservation(p_category_id uuid,p_arrival date,p_departure date,p_guests int,p_payment_method text,p_guest_name text)
+returns jsonb language plpgsql security definer set search_path=public as $$
+declare v_room public.rooms; v_price numeric; v_max int; v_nights int; v_id uuid; v_ref text; v_pay public.payment_state;
+begin
+ if auth.uid() is null then raise exception 'Sign in is required.'; end if;
+ if p_arrival < current_date or p_departure <= p_arrival then raise exception 'Invalid dates.'; end if;
+ if p_payment_method not in ('Cash','GCash (simulated)','Maya (simulated)','Credit card (simulated)') then raise exception 'Unsupported payment method.'; end if;
+ select price_per_night,max_occupancy into v_price,v_max from public.room_categories where id=p_category_id and active;
+ if not found then raise exception 'Room category is unavailable.'; end if;
+ if p_guests<1 or p_guests>v_max then raise exception 'Guest count exceeds room capacity.'; end if;
+ v_nights:=p_departure-p_arrival; v_pay:=case when p_payment_method='Cash' then 'Unpaid'::public.payment_state else 'Pending Payment'::public.payment_state end;
+ -- Serialize room selection for the same category/date pair, then select an actually vacant room.
+ perform pg_advisory_xact_lock(hashtextextended(p_category_id::text||p_arrival::text||p_departure::text,0));
+ select rm.* into v_room from public.rooms rm where rm.category_id=p_category_id and rm.availability_status='Available'
+ and not exists(select 1 from public.reservations r where r.room_id=rm.id and r.reservation_status in ('Confirmed','Checked-In') and daterange(r.arrival_date,r.departure_date,'[)') && daterange(p_arrival,p_departure,'[)'))
+ order by rm.room_number for update skip locked limit 1;
+ if not found then raise exception 'No room is available for those dates.'; end if;
+ v_ref:='CM-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10));
+ insert into public.reservations(reservation_reference,guest_id,room_id,guest_name,arrival_date,departure_date,number_of_guests,total_nights,total_amount,payment_method,payment_status)
+ values(v_ref,auth.uid(),v_room.id,p_guest_name,p_arrival,p_departure,p_guests,v_nights,v_price*v_nights,p_payment_method,v_pay) returning id into v_id;
+ insert into public.notifications(user_id,title,message) values(auth.uid(),'Reservation received','Your reservation '||v_ref||' is pending hotel confirmation.');
+ return jsonb_build_object('reservation_id',v_id,'reservation_reference',v_ref);
+end $$;
+revoke all on function public.create_reservation(uuid,date,date,int,text,text) from public; grant execute on function public.create_reservation(uuid,date,date,int,text,text) to authenticated;

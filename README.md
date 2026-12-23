@@ -1,1 +1,44 @@
-# CasaMia
+# Casa Mia
+
+A responsive vanilla HTML/CSS/JavaScript hotel reservation system for one hotel, backed by Supabase.
+
+## Setup
+
+1. Create a Supabase project.
+2. In **SQL Editor**, run `supabase/schema.sql`, then `supabase/policies.sql`.
+3. Add several rooms in the admin Room Management page after creating your first admin. Categories are seeded with the SQL below.
+4. Put your project URL and anon (publishable) key in `js/config.js`. Never use the service role key in browser code.
+5. Serve this directory with any static web server (ES modules do not run reliably from `file://`). For example: `npx serve .` then open the local URL.
+
+Seed the three hotel categories:
+
+```sql
+insert into public.room_categories(name,description,price_per_night,max_occupancy,amenities,sort_order) values
+('Standard Room','A calm, considered room with everything you need to settle in.',2800,2,array['Queen bed','Wi-Fi','Ensuite'],1),
+('Deluxe Room','A little more space to stretch out, with thoughtful finishing touches.',3900,3,array['King bed','Wi-Fi','Lounge chair'],2),
+('Suite','Room to make a stay of it, with a separate lounge and lovely views.',5600,4,array['King bed','Separate lounge','Wi-Fi'],3);
+```
+
+## First administrator
+
+Register the intended management account through the site, confirm its email if Supabase requires confirmation, then run this once in the Supabase SQL Editor as project owner:
+
+```sql
+update public.profiles set role='admin' where email='manager@example.com';
+```
+
+Registration always creates a guest. There is no public path to self-assign an admin role.
+
+## Included flows
+
+- Guest email/password signup, login, persistent Supabase sessions, and password reset.
+- Hotel room category presentation and date/guest booking form.
+- Atomic SQL reservation creation, actual room assignment, date overlap protection, pending confirmation, and cash/simulated payment statuses.
+- Guest profile details and printable receipt (browser print dialog offers Save as PDF).
+- Guest reservation history and guest/admin messaging.
+- Admin overview, reservation status management, room category pricing/occupancy, individual rooms, guest list, and payment monitoring.
+- RLS policies and realtime publication for reservations, messages, notifications, and room category updates.
+
+## Payment and deployment
+
+Online payment methods are explicitly simulated. The app never asks for or stores card number, expiration, or CVV. Use a payment gateway and server-side verification before accepting real online payments. Before public deployment, configure Supabase Auth redirect URLs and email settings, validate the SQL on a fresh project, and add appropriate hotel policy and cancellation rules.
