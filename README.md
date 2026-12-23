@@ -12,7 +12,7 @@ A responsive vanilla HTML/CSS/JavaScript hotel reservation system for one hotel,
 
 If you already ran the original schema and policies, run `supabase/migration_booking_approval.sql` once. It adds booking times and requests, updates the reservation RPC, and sends a notification when management approves or declines a pending reservation.
 
-Run `supabase/migration_room_unavailability.sql` once to enable per-room date blocks for maintenance or other unavailability. Management can create and remove blocks under **Rooms & rates**; the reason is shown with a color-coded indicator. The end date is treated as the checkout date, and blocked dates are excluded when guests submit booking requests.
+Run `supabase/migration_room_unavailability.sql` to enable per-room date blocks for maintenance or other unavailability and to update the booking check. Management can create and remove blocks under **Rooms & rates**; booked dates, including requests awaiting approval, are automatically reserved and shown under **Room status**. Management can still manually block dates, and the end date is treated as checkout.
 
 Run `supabase/migration_nickname.sql` once to add the nickname field to an existing database. New registrations collect the nickname; greetings use the nickname and Philippine local time of day. Message interaction timestamps and booking timestamps display in Philippine Time (PHT).
 

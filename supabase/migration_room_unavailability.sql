@@ -30,7 +30,7 @@ begin
  v_nights:=p_departure-p_arrival; v_pay:=case when p_payment_method='Cash' then 'Unpaid'::public.payment_state else 'Pending Payment'::public.payment_state end;
  perform pg_advisory_xact_lock(hashtextextended(p_category_id::text||p_arrival::text||p_departure::text,0));
  select rm.* into v_room from public.rooms rm where rm.category_id=p_category_id and rm.availability_status='Available'
- and not exists(select 1 from public.reservations r where r.room_id=rm.id and r.reservation_status in ('Confirmed','Checked-In') and daterange(r.arrival_date,r.departure_date,'[)') && daterange(p_arrival,p_departure,'[)'))
+ and not exists(select 1 from public.reservations r where r.room_id=rm.id and r.reservation_status in ('Pending','Confirmed','Checked-In') and daterange(r.arrival_date,r.departure_date,'[)') && daterange(p_arrival,p_departure,'[)'))
  and not exists(select 1 from public.room_unavailability u where u.room_id=rm.id and daterange(u.start_date,u.end_date,'[)') && daterange(p_arrival,p_departure,'[)'))
  order by rm.room_number for update skip locked limit 1;
  if not found then raise exception 'No room is available for those dates.'; end if;

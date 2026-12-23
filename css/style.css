@@ -124,3 +124,39 @@ html{scroll-padding-top:100px}
 .guest-notification time{color:var(--muted);font-size:9px}
 .notification-empty{margin:0;color:var(--muted);font-size:11px}
 @media(max-width:600px){.guest-notifications{padding:13px}.guest-notifications-head{align-items:flex-start}.guest-notification-list{max-height:none}}
+/* Guest accounts use the full panel width so long reservation and notice text can breathe. */
+.guest-account-panel{display:block;width:min(1040px,100%);min-height:0}
+.guest-account-panel .account-visual{display:none}
+.guest-account-panel .account-content{padding:clamp(28px,5vw,60px);align-self:auto}
+.guest-account-panel .account-reservations{max-height:none;overflow:visible;padding:0;gap:16px}
+.guest-account-panel .account-reservation{padding:18px 20px}
+.guest-account-panel .reservation-summary{align-items:flex-start}
+.guest-account-panel .account-receipt .receipt{padding:clamp(16px,3vw,26px)}
+.guest-account-panel .guest-notification-list{max-height:none;overflow:visible}
+.guest-account-panel .form-actions{max-width:520px}
+@media(max-width:760px){.guest-account-panel .account-content{padding:26px 20px}.guest-account-panel .account-reservation{padding:15px}.guest-account-panel .form-actions{max-width:none}}
+@media print{
+ @page{size:A4;margin:14mm}
+ html,body{height:auto!important;min-height:0!important;margin:0!important;background:#fff!important;overflow:visible!important}
+ body *{visibility:hidden!important}
+ .account-receipt.open,.account-receipt.open *{visibility:visible!important}
+ .account-receipt.open{display:block!important;position:fixed!important;inset:0!important;z-index:999999!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:0!important;background:#fff!important}
+ .account-receipt.open .receipt{width:100%!important;max-width:180mm!important;margin:0 auto!important;padding:8mm!important;border:0!important;box-shadow:none!important;color:#211f1a!important}
+ .account-receipt.open .receipt .brand{margin-bottom:18mm!important}
+ .account-receipt.open .receipt h2{font-size:28pt!important;margin:0 0 5mm!important}
+ .account-receipt.open .receipt .form-sub{margin-bottom:8mm!important}
+ .account-receipt.open .receipt .notice{margin:0 0 8mm!important;padding:4mm!important;background:#f3f0e9!important;color:#2b2923!important}
+ .account-receipt.open .receipt-grid{grid-template-columns:42mm 1fr!important;gap:4mm 6mm!important;font-size:10pt!important}
+ .account-receipt.open .receipt-grid span{color:#706c63!important}
+ .account-receipt.open .receipt-grid b{overflow-wrap:anywhere!important}
+ .account-receipt.open .form-actions,.account-receipt.open button{display:none!important}
+}
+.room-date-picker{display:grid;grid-template-columns:minmax(160px,.4fr) minmax(220px,1fr);align-items:center;gap:12px;margin:0 0 12px;padding:15px;background:#fff;border:1px solid var(--line)}
+.room-date-picker label{font-size:11px;font-weight:600;color:var(--muted)}
+.room-date-picker select{width:100%;min-width:0;padding:11px;border:1px solid var(--line);background:#fff;font:inherit;font-size:12px}
+.room-date-results{margin:0 0 25px}
+.admin-conv{display:block;padding:14px 15px;margin-bottom:8px;border:1px solid var(--line);color:var(--ink);font:inherit}
+.admin-conv:hover,.admin-conv.active{border-color:#c69a87;background:#f8f1ec}
+.admin-conv b{display:block;font-size:12px}
+.admin-conv small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:600px){.room-date-picker{grid-template-columns:1fr;gap:7px;padding:12px}.admin-conversation-list{max-height:220px}}
