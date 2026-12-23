@@ -6,7 +6,7 @@ create type public.reservation_state as enum ('Pending','Confirmed','Checked-In'
 create type public.payment_state as enum ('Unpaid','Pending Payment','Paid','Refunded');
 create table public.profiles(
  id uuid primary key references auth.users(id) on delete cascade,
- full_name text not null default '', email text not null unique,
+ full_name text not null default '', nickname text not null default '', email text not null unique,
  phone_number text, address text, role public.app_role not null default 'guest',
  created_at timestamptz not null default now()
 );
@@ -62,7 +62,7 @@ create or replace function public.is_admin() returns boolean language sql stable
 $$;
 revoke all on function public.is_admin() from public; grant execute on function public.is_admin() to authenticated;
 create or replace function public.on_signup() returns trigger language plpgsql security definer set search_path=public as $$
-begin insert into public.profiles(id,full_name,email,role) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),new.email,'guest'); return new; end $$;
+ begin insert into public.profiles(id,full_name,nickname,email,role) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),coalesce(new.raw_user_meta_data->>'nickname',''),new.email,'guest'); return new; end $$;
 create trigger auth_user_profile after insert on auth.users for each row execute function public.on_signup();
 create or replace function public.create_reservation(p_category_id uuid,p_arrival date,p_departure date,p_arrival_time time,p_departure_time time,p_guests int,p_payment_method text,p_guest_name text,p_special_requests text default '')
 returns jsonb language plpgsql security definer set search_path=public as $$

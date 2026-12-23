@@ -12,6 +12,8 @@ A responsive vanilla HTML/CSS/JavaScript hotel reservation system for one hotel,
 
 If you already ran the original schema and policies, run `supabase/migration_booking_approval.sql` once. It adds booking times and requests, updates the reservation RPC, and sends a notification when management approves or declines a pending reservation.
 
+Run `supabase/migration_nickname.sql` once to add the nickname field to an existing database. New registrations collect the nickname; greetings use the nickname and Philippine local time of day. Message interaction timestamps and booking timestamps display in Philippine Time (PHT).
+
 Seed the three hotel categories:
 
 ```sql
@@ -37,6 +39,7 @@ Registration always creates a guest. There is no public path to self-assign an a
 - Hotel room category presentation and date/guest booking form.
 - Atomic SQL reservation creation, actual room assignment, date overlap protection, pending confirmation, and cash/simulated payment statuses.
 - Arrival and departure times, optional guest requests, and management approval before a reservation becomes confirmed.
+- Persistent guest-management message threads with live replies in both interfaces.
 - Guest profile details and printable receipt (browser print dialog offers Save as PDF).
 - Guest reservation history and guest/admin messaging.
 - Admin overview, reservation status management, room category pricing/occupancy, individual rooms, guest list, and payment monitoring.

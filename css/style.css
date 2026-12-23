@@ -11,6 +11,7 @@ html{scroll-padding-top:100px}
 .contact-dialog{position:fixed;inset:auto 22px 82px auto;margin:0;transform:none;max-width:calc(100vw - 30px)}
 .contact-dialog[open]{display:block}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-hint{font-size:10px;color:var(--muted)}
 @media(max-width:580px){.contact-dialog{inset:auto 14px 70px auto}.field-row{grid-template-columns:1fr 1fr;gap:8px}}
 /* Final responsive navigation and support pop-up overrides */
 #contact-fab{appearance:none!important;-webkit-appearance:none!important;position:fixed!important;right:max(18px,env(safe-area-inset-right))!important;bottom:max(18px,env(safe-area-inset-bottom))!important;z-index:1000!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:12px!important;min-height:48px!important;padding:12px 18px!important;border:0!important;border-radius:3px!important;background:var(--rust)!important;color:#fff!important;font:600 13px/1.2 var(--sans)!important;box-shadow:0 6px 22px #241b1640!important;cursor:pointer!important}
@@ -32,3 +33,20 @@ html{scroll-padding-top:100px}
 .account-reservations{display:grid;gap:12px;max-height:48vh;overflow:auto;padding-right:5px}.account-reservation{border:1px solid var(--line);padding:15px}.reservation-summary{display:flex;justify-content:space-between;align-items:center;gap:14px}.reservation-summary>div{display:grid;gap:2px;font-size:12px}.reservation-summary span:not(.pill){font-size:11px;color:var(--muted)}.account-receipt{display:none;margin-top:12px}.account-receipt.open{display:block}.account-receipt .receipt{padding:16px}.account-receipt .receipt h2{font-size:23px}.account-receipt .receipt-grid{font-size:11px}.account-reservation>.text-link{display:inline-block;margin-top:12px;background:none;border:0;color:var(--rust);cursor:pointer}
 @media(max-width:760px){.account-page{min-height:calc(100vh - 70px);padding:22px 16px 40px}.account-panel{grid-template-columns:1fr;min-height:0}.account-visual{padding:27px 25px}.account-visual h1{font-size:38px}.account-content{padding:26px 22px}.account-reservations{max-height:none}.account-nav{display:none;position:absolute;top:70px;left:0;right:0;z-index:6;padding:18px 6%;background:var(--paper);border-bottom:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:14px}.account-nav.open{display:flex}.account-page+.toast{z-index:20}}
 @media(max-width:420px){.field-row{grid-template-columns:1fr}.account-content .form-actions{flex-direction:column}.account-visual h1{font-size:34px}}
+.chat-thread{height:min(42vh,360px);min-height:220px;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:12px;background:#f3f0e9;border:1px solid var(--line);margin:16px 0}
+.chat-message{max-width:min(82%,520px);padding:10px 13px;background:#fff;border:1px solid #e7e1d7;font-size:12px;overflow-wrap:anywhere}
+.chat-message.mine{align-self:flex-end;background:#eee2d8;border-color:#e2cabb}
+.chat-message.theirs{align-self:flex-start}
+.chat-who{font-size:9px;font-weight:700;color:var(--rust);margin-bottom:3px}
+.chat-message time{display:block;margin-top:5px;font-size:9px;color:var(--muted)}
+.chat-empty{margin:auto;text-align:center;color:var(--muted);font-size:12px;padding:20px}
+.chat-compose{display:flex;align-items:stretch;gap:8px}
+.chat-compose textarea{flex:1;min-width:0;resize:vertical;max-height:140px;padding:11px;border:1px solid var(--line);background:#fff;font-size:12px}
+.chat-compose .button{min-width:88px}
+.admin-chat-layout{display:grid;grid-template-columns:minmax(220px,.65fr) minmax(0,1.35fr);gap:18px;align-items:start}
+.admin-conversation-list{max-height:60vh;overflow:auto}
+.admin-conv{width:100%;background:#fff;text-align:left;cursor:pointer}
+.admin-conv small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.admin-thread-panel{padding:16px;background:#fff;border:1px solid var(--line);min-width:0}
+.thread-title{font:500 22px var(--serif);margin:0}
+@media(max-width:650px){.admin-chat-layout{grid-template-columns:1fr}.admin-conversation-list{max-height:180px}.admin-thread-panel{padding:10px}.chat-thread{height:42vh;min-height:180px}.chat-compose{flex-direction:column}.chat-compose .button{width:100%}}
