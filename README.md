@@ -39,6 +39,7 @@ Registration always creates a guest. There is no public path to self-assign an a
 - Hotel room category presentation and date/guest booking form.
 - Atomic SQL reservation creation, actual room assignment, date overlap protection, pending confirmation, and cash/simulated payment statuses.
 - Arrival and departure times, optional guest requests, and management approval before a reservation becomes confirmed.
+- A dedicated management Booking requests queue with explicit Approve booking and Decline request actions; changing a request status notifies the guest.
 - Persistent guest-management message threads with live replies in both interfaces.
 - Guest profile details and printable receipt (browser print dialog offers Save as PDF).
 - Guest reservation history and guest/admin messaging.
