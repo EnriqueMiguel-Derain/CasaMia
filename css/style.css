@@ -160,3 +160,17 @@ html{scroll-padding-top:100px}
 .admin-conv b{display:block;font-size:12px}
 .admin-conv small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:600px){.room-date-picker{grid-template-columns:1fr;gap:7px;padding:12px}.admin-conversation-list{max-height:220px}}
+@media print{
+ #detail-dialog[open],#detail-dialog[open] *{visibility:visible!important}
+ #detail-dialog[open]{display:block!important;position:fixed!important;inset:0!important;z-index:999999!important;width:auto!important;max-width:none!important;max-height:none!important;margin:0!important;padding:0!important;overflow:visible!important;border:0!important;background:#fff!important;box-shadow:none!important}
+ #detail-dialog[open] #detail-content{width:100%!important;max-width:180mm!important;margin:0 auto!important;padding:8mm!important;background:#fff!important}
+ #detail-dialog[open] .receipt{width:100%!important;border:0!important;padding:0!important;box-shadow:none!important;color:#211f1a!important}
+ #detail-dialog[open] .receipt .brand{margin-bottom:18mm!important}
+ #detail-dialog[open] .receipt h2{font-size:28pt!important;margin:0 0 5mm!important}
+ #detail-dialog[open] .receipt .form-sub{margin-bottom:8mm!important}
+ #detail-dialog[open] .receipt .notice{margin:0 0 8mm!important;padding:4mm!important;background:#f3f0e9!important;color:#2b2923!important}
+ #detail-dialog[open] .receipt-grid{grid-template-columns:42mm 1fr!important;gap:4mm 6mm!important;font-size:10pt!important}
+ #detail-dialog[open] .receipt-grid span{color:#706c63!important}
+ #detail-dialog[open] .receipt-grid b{overflow-wrap:anywhere!important}
+ #detail-dialog[open] .form-actions,#detail-dialog[open] button{display:none!important}
+}
