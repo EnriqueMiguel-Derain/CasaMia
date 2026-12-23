@@ -79,6 +79,7 @@ html{scroll-padding-top:100px}
 @media(max-width:420px){.request-details{grid-template-columns:1fr}.admin-section-intro{align-items:flex-start;flex-direction:column}}
 .remove-room{min-height:32px;padding:6px 11px;border:1px solid #e4cfc5;background:#fff;color:#93432e;font-size:10px}
 .remove-room:hover{background:#f8eee9}
+.edit-room{min-height:32px;padding:6px 11px;background:#282822;color:#fff;font-size:10px}
 .toast{z-index:1100;bottom:82px;right:22px}
 .booking-success-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#e6eee2;color:#526e49;font-size:23px;font-weight:700;margin-bottom:18px}
 @media(max-width:580px){.toast{bottom:72px;right:14px;max-width:calc(100vw - 28px)}}
