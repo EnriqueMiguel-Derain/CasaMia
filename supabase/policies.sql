@@ -2,6 +2,7 @@
 alter table public.profiles enable row level security;
 alter table public.room_categories enable row level security;
 alter table public.rooms enable row level security;
+alter table public.room_unavailability enable row level security;
 alter table public.reservations enable row level security;
 alter table public.payments enable row level security;
 alter table public.conversations enable row level security;
@@ -14,6 +15,7 @@ drop policy if exists "public categories read" on public.room_categories;
 drop policy if exists "admins manage categories" on public.room_categories;
 drop policy if exists "public rooms read" on public.rooms;
 drop policy if exists "admins manage rooms" on public.rooms;
+drop policy if exists "admins manage room unavailability" on public.room_unavailability;
 drop policy if exists "guest reads own reservation admin reads all" on public.reservations;
 drop policy if exists "admins update reservations" on public.reservations;
 drop policy if exists "admins manage payments" on public.payments;
@@ -32,6 +34,7 @@ create policy "public categories read" on public.room_categories for select usin
 create policy "admins manage categories" on public.room_categories for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy "public rooms read" on public.rooms for select using(true);
 create policy "admins manage rooms" on public.rooms for all to authenticated using(public.is_admin()) with check(public.is_admin());
+create policy "admins manage room unavailability" on public.room_unavailability for all to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy "guest reads own reservation admin reads all" on public.reservations for select to authenticated using(guest_id=auth.uid() or public.is_admin());
 create policy "admins update reservations" on public.reservations for update to authenticated using(public.is_admin()) with check(public.is_admin());
 create policy "admins manage payments" on public.payments for all to authenticated using(public.is_admin()) with check(public.is_admin());
@@ -52,6 +55,7 @@ grant select,insert,update on public.conversations,public.messages to authentica
 grant select,update on public.notifications to authenticated;
 grant select on public.payments to authenticated;
 grant insert,update,delete on public.room_categories,public.rooms to authenticated;
+grant select,insert,update,delete on public.room_unavailability to authenticated;
 grant insert,update,delete on public.payments to authenticated;
 -- Enable realtime on messaging and user-facing updates.
 do $$

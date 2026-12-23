@@ -80,6 +80,14 @@ html{scroll-padding-top:100px}
 .remove-room{min-height:32px;padding:6px 11px;border:1px solid #e4cfc5;background:#fff;color:#93432e;font-size:10px}
 .remove-room:hover{background:#f8eee9}
 .edit-room{min-height:32px;padding:6px 11px;background:#282822;color:#fff;font-size:10px}
+.card-fields{margin:8px 0 16px;padding:14px;background:#f7f4ee;border:1px solid var(--line)}
+.card-fields .notice{margin-top:8px}
+.availability-badge{display:inline-block;padding:5px 9px;border-radius:12px;font-size:10px;font-weight:700}
+.availability-badge.maintenance{background:#fae9c9;color:#805500}
+.availability-badge.unavailable{background:#f5d9d5;color:#8b3027}
+.remove-block{min-height:30px;padding:6px 10px;border:1px solid var(--line);background:white;color:var(--ink);font-size:10px}
+@media(max-width:700px){#unavailability-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}#unavailability-form>*{min-width:0}#unavailability-form button{grid-column:1/-1}}
+@media(max-width:420px){#unavailability-form{grid-template-columns:1fr}}
 .rooms-dialog{position:fixed;width:min(1280px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);padding:0;overflow:auto;background:var(--paper)}
 .rooms-dialog .section{padding:clamp(32px,5vw,64px) clamp(20px,5vw,68px)}
 .rooms-dialog .section-heading{margin-bottom:26px;padding-right:30px}

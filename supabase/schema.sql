@@ -22,6 +22,18 @@ create table public.rooms(
  availability_status text not null default 'Available' check(availability_status in ('Available','Maintenance','Inactive')),
  created_at timestamptz not null default now()
 );
+create table public.room_unavailability(
+ id uuid primary key default gen_random_uuid(),
+ room_id uuid not null references public.rooms(id) on delete cascade,
+ start_date date not null,
+ end_date date not null,
+ reason text not null check(reason in ('Maintenance','Unavailable')),
+ note text not null default '',
+ created_by uuid references public.profiles(id),
+ created_at timestamptz not null default now(),
+ check(end_date>start_date)
+);
+create index room_unavailability_dates_idx on public.room_unavailability(room_id,start_date,end_date);
 create table public.reservations(
  id uuid primary key default gen_random_uuid(), reservation_reference text not null unique,
  guest_id uuid not null references public.profiles(id), room_id uuid not null references public.rooms(id),
@@ -79,6 +91,7 @@ begin
  perform pg_advisory_xact_lock(hashtextextended(p_category_id::text||p_arrival::text||p_departure::text,0));
  select rm.* into v_room from public.rooms rm where rm.category_id=p_category_id and rm.availability_status='Available'
  and not exists(select 1 from public.reservations r where r.room_id=rm.id and r.reservation_status in ('Confirmed','Checked-In') and daterange(r.arrival_date,r.departure_date,'[)') && daterange(p_arrival,p_departure,'[)'))
+ and not exists(select 1 from public.room_unavailability u where u.room_id=rm.id and daterange(u.start_date,u.end_date,'[)') && daterange(p_arrival,p_departure,'[)'))
  order by rm.room_number for update skip locked limit 1;
  if not found then raise exception 'No room is available for those dates.'; end if;
  v_ref:='CM-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10));
