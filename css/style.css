@@ -100,3 +100,14 @@ html{scroll-padding-top:100px}
 .toast{z-index:1100;bottom:82px;right:22px}
 .booking-success-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#e6eee2;color:#526e49;font-size:23px;font-weight:700;margin-bottom:18px}
 @media(max-width:580px){.toast{bottom:72px;right:14px;max-width:calc(100vw - 28px)}}
+.room-status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0 30px}
+.room-status-card{padding:19px 20px;background:#fff;border:1px solid #eee9df}
+.room-status-card strong{display:block;font:500 27px var(--serif)}
+.room-status-card span{font-size:11px;color:var(--muted)}
+.room-status-heading{font:500 22px var(--serif);margin:28px 0 12px}
+.room-state{display:inline-block;padding:5px 9px;border-radius:14px;font-size:10px;font-weight:700;white-space:nowrap}
+.room-state.available{background:#e5eddf;color:#46633e}
+.room-state.occupied{background:#f4e4c7;color:#805600}
+.room-state.unavailable{background:#f4deda;color:#8b3027}
+.room-status-table{min-width:560px}
+@media(max-width:600px){.room-status-summary{grid-template-columns:1fr}.room-status-card{padding:14px 16px}.room-status-heading{font-size:20px}}

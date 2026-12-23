@@ -1,28 +1,31 @@
 -- Casa Mia initial schema. Run in Supabase SQL Editor as project owner.
 create extension if not exists pgcrypto;
 create extension if not exists btree_gist;
-create type public.app_role as enum ('guest','admin');
-create type public.reservation_state as enum ('Pending','Confirmed','Checked-In','Checked-Out','Cancelled');
-create type public.payment_state as enum ('Unpaid','Pending Payment','Paid','Refunded');
-create table public.profiles(
+do $$ begin create type public.app_role as enum ('guest','admin'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.reservation_state as enum ('Pending','Confirmed','Checked-In','Checked-Out','Cancelled'); exception when duplicate_object then null; end $$;
+do $$ begin create type public.payment_state as enum ('Unpaid','Pending Payment','Paid','Refunded'); exception when duplicate_object then null; end $$;
+create table if not exists public.profiles(
  id uuid primary key references auth.users(id) on delete cascade,
  full_name text not null default '', nickname text not null default '', email text not null unique,
  phone_number text, address text, role public.app_role not null default 'guest',
  created_at timestamptz not null default now()
 );
-create table public.room_categories(
+alter table public.profiles add column if not exists nickname text not null default '';
+alter table public.profiles add column if not exists phone_number text;
+alter table public.profiles add column if not exists address text;
+create table if not exists public.room_categories(
  id uuid primary key default gen_random_uuid(), name text not null unique,
  description text not null default '', price_per_night numeric(10,2) not null check(price_per_night>=0),
  max_occupancy int not null check(max_occupancy between 1 and 20), amenities text[] not null default '{}',
  image_url text, active boolean not null default true, sort_order int not null default 0
 );
-create table public.rooms(
+create table if not exists public.rooms(
  id uuid primary key default gen_random_uuid(), room_number text not null unique,
  category_id uuid not null references public.room_categories(id),
  availability_status text not null default 'Available' check(availability_status in ('Available','Maintenance','Inactive')),
  created_at timestamptz not null default now()
 );
-create table public.room_unavailability(
+create table if not exists public.room_unavailability(
  id uuid primary key default gen_random_uuid(),
  room_id uuid not null references public.rooms(id) on delete cascade,
  start_date date not null,
@@ -33,8 +36,8 @@ create table public.room_unavailability(
  created_at timestamptz not null default now(),
  check(end_date>start_date)
 );
-create index room_unavailability_dates_idx on public.room_unavailability(room_id,start_date,end_date);
-create table public.reservations(
+create index if not exists room_unavailability_dates_idx on public.room_unavailability(room_id,start_date,end_date);
+create table if not exists public.reservations(
  id uuid primary key default gen_random_uuid(), reservation_reference text not null unique,
  guest_id uuid not null references public.profiles(id), room_id uuid not null references public.rooms(id),
  guest_name text not null, arrival_date date not null, arrival_time time not null default '15:00', departure_date date not null, departure_time time not null default '11:00', special_requests text not null default '',
@@ -43,29 +46,34 @@ create table public.reservations(
  reservation_status public.reservation_state not null default 'Pending', payment_status public.payment_state not null default 'Unpaid',
  created_at timestamptz not null default now(), check(departure_date>arrival_date)
 );
+alter table public.reservations add column if not exists arrival_time time not null default '15:00';
+alter table public.reservations add column if not exists departure_time time not null default '11:00';
+alter table public.reservations add column if not exists special_requests text not null default '';
 -- PostgreSQL exclusion constraint makes confirmed / occupied dates conflict-safe, including concurrent writes.
-alter table public.reservations add constraint reservation_no_overlap exclude using gist
- (room_id with =, daterange(arrival_date,departure_date,'[)') with &&)
- where (reservation_status in ('Confirmed','Checked-In'));
-create index reservations_guest_idx on public.reservations(guest_id,created_at desc);
-create index reservations_dates_idx on public.reservations(arrival_date,departure_date);
-create table public.payments(
+do $$ begin
+ alter table public.reservations add constraint reservation_no_overlap exclude using gist
+  (room_id with =, daterange(arrival_date,departure_date,'[)') with &&)
+  where (reservation_status in ('Confirmed','Checked-In'));
+exception when duplicate_object then null; end $$;
+create index if not exists reservations_guest_idx on public.reservations(guest_id,created_at desc);
+create index if not exists reservations_dates_idx on public.reservations(arrival_date,departure_date);
+create table if not exists public.payments(
  id uuid primary key default gen_random_uuid(), reservation_id uuid not null references public.reservations(id) on delete cascade,
  transaction_reference text not null unique, payment_method text not null, amount numeric(12,2) not null check(amount>=0),
  payment_status public.payment_state not null default 'Unpaid', payment_date timestamptz, created_at timestamptz not null default now()
 );
-create table public.conversations(
+create table if not exists public.conversations(
  id uuid primary key default gen_random_uuid(), guest_id uuid not null references public.profiles(id) on delete cascade,
  created_at timestamptz not null default now(), updated_at timestamptz not null default now()
 );
-create unique index one_conversation_per_guest on public.conversations(guest_id);
-create table public.messages(
+create unique index if not exists one_conversation_per_guest on public.conversations(guest_id);
+create table if not exists public.messages(
  id uuid primary key default gen_random_uuid(), conversation_id uuid not null references public.conversations(id) on delete cascade,
  sender_id uuid not null references public.profiles(id), message_content text not null check(length(trim(message_content)) between 1 and 4000),
  is_read boolean not null default false, created_at timestamptz not null default now()
 );
-create index messages_conversation_idx on public.messages(conversation_id,created_at);
-create table public.notifications(
+create index if not exists messages_conversation_idx on public.messages(conversation_id,created_at);
+create table if not exists public.notifications(
  id uuid primary key default gen_random_uuid(), user_id uuid not null references public.profiles(id) on delete cascade,
  title text not null, message text not null, is_read boolean not null default false, created_at timestamptz not null default now()
 );
@@ -75,6 +83,7 @@ $$;
 revoke all on function public.is_admin() from public; grant execute on function public.is_admin() to authenticated;
 create or replace function public.on_signup() returns trigger language plpgsql security definer set search_path=public as $$
  begin insert into public.profiles(id,full_name,nickname,email,role) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),coalesce(new.raw_user_meta_data->>'nickname',''),new.email,'guest'); return new; end $$;
+drop trigger if exists auth_user_profile on auth.users;
 create trigger auth_user_profile after insert on auth.users for each row execute function public.on_signup();
 create or replace function public.create_reservation(p_category_id uuid,p_arrival date,p_departure date,p_arrival_time time,p_departure_time time,p_guests int,p_payment_method text,p_guest_name text,p_special_requests text default '')
 returns jsonb language plpgsql security definer set search_path=public as $$
@@ -110,4 +119,5 @@ begin
  end if;
  return new;
 end $$;
+drop trigger if exists reservation_approval_notification on public.reservations;
 create trigger reservation_approval_notification after update of reservation_status on public.reservations for each row execute function public.notify_reservation_approval();
