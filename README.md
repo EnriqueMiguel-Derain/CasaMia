@@ -1,15 +1,51 @@
-<!doctype html>
-<html lang="en">
-<head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f7f4ee"><meta name="description" content="A thoughtful stay at Casa Mia boutique hotel.">
-  <title>Casa Mia — A place to feel at home</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body><header class="topbar"><a class="brand" href="#home"><span class="brand-mark">cm</span><span>casa mia<small>HOTEL &amp; RETREAT</small></span></a><button class="menu-toggle" aria-label="Open navigation">☰</button><nav id="nav"><a href="#home">Home</a><a href="#booking">Booking</a><a href="accounts.html" id="account-link">Accounts</a></nav></header>
-<main id="app">
-<section id="home" class="hero"><div class="hero-copy"><p class="eyebrow">A LITTLE PLACE TO FEEL AT HOME</p><h1>Slow down.<br><em>Stay a while.</em></h1><p class="intro">A thoughtful boutique stay, tucked away from the everyday. Come as you are; we’ll take care of the rest.</p><a class="button button-dark" href="#booking">Find your room <span>↗</span></a><div class="hero-note"><span class="dot"></span> A warm welcome, every day</div></div><div class="hero-image" role="img" aria-label="Sunlit boutique hotel courtyard"></div><div class="hero-caption">YOUR HOME, AWAY FROM HOME <span>—</span> CASA MIA</div></section>
-<section class="section rooms-section" id="booking"><div class="section-heading"><div><p class="eyebrow">A ROOM FOR YOUR KIND OF REST</p><h2>Stay your way.</h2></div></div><div class="room-grid" id="room-grid"><div class="loading">Loading our rooms…</div></div></section>
-<section class="about-band" id="about"><div class="about-photo"></div><div class="about-copy"><p class="eyebrow">A MORE PERSONAL KIND OF STAY</p><h2>Made for<br><em>the in-between.</em></h2><p>Casa Mia is a small hotel with a big heart. A place for the long weekend, the overdue catch-up, and the quiet morning you didn’t know you needed.</p><div class="amenity-list"><span>✳ Thoughtful details</span><span>✳ Breakfast, your way</span><span>✳ A slower pace</span></div><a class="text-link" href="#contact">A little more about us ↗</a></div></section>
-<footer><a class="brand" href="#home"><span class="brand-mark">cm</span><span>casa mia<small>HOTEL &amp; RETREAT</small></span></a><p>Thoughtful stays. Warm welcomes.</p><small>© <span id="year"></span> Casa Mia Hotel</small></footer>
-</main><button class="contact-fab" id="contact-fab">Contact management <span>↗</span></button><dialog id="contact-dialog" class="contact-dialog"><button class="dialog-close" aria-label="Close">×</button><p class="eyebrow">CASA MIA SUPPORT</p><h2 class="form-title">How can we help?</h2><p class="form-sub">Send a message to hotel management.</p><button class="button button-rust" id="contact-message">Open messages ↗</button></dialog><div id="toast" role="status" class="toast hidden"></div><dialog id="auth-dialog"><button class="dialog-close" aria-label="Close">×</button><div id="auth-content"></div></dialog><dialog id="booking-dialog"><button class="dialog-close" aria-label="Close">×</button><div id="booking-content"></div></dialog><dialog id="detail-dialog"><button class="dialog-close" aria-label="Close">×</button><div id="detail-content"></div></dialog><script type="module" src="js/app.js"></script></body></html>
+# Casa Mia
+
+A responsive vanilla HTML/CSS/JavaScript hotel reservation system for one hotel, backed by Supabase.
+
+## Setup
+
+1. Create a Supabase project.
+2. In **SQL Editor**, run `supabase/schema.sql`, then `supabase/policies.sql`.
+3. Run `supabase/seed_categories.sql` if the room category dropdown is empty. Add actual rooms in the management Room Management page after creating your first admin.
+4. Put your project URL and anon (publishable) key in `js/config.js`. Never use the service role key in browser code.
+5. Serve this directory with any static web server (ES modules do not run reliably from `file://`). For example: `npx serve .` then open the local URL.
+
+If you already ran the original schema and policies, run `supabase/migration_booking_approval.sql` once. It adds booking times and requests, updates the reservation RPC, and sends a notification when management approves or declines a pending reservation.
+
+Run `supabase/migration_nickname.sql` once to add the nickname field to an existing database. New registrations collect the nickname; greetings use the nickname and Philippine local time of day. Message interaction timestamps and booking timestamps display in Philippine Time (PHT).
+
+Seed the three hotel categories:
+
+```sql
+insert into public.room_categories(name,description,price_per_night,max_occupancy,amenities,sort_order) values
+('Standard Room','A calm, considered room with everything you need to settle in.',2800,2,array['Queen bed','Wi-Fi','Ensuite'],1),
+('Deluxe Room','A little more space to stretch out, with thoughtful finishing touches.',3900,3,array['King bed','Wi-Fi','Lounge chair'],2),
+('Suite','Room to make a stay of it, with a separate lounge and lovely views.',5600,4,array['King bed','Separate lounge','Wi-Fi'],3);
+```
+
+## First administrator
+
+Register the intended management account through the site, confirm its email if Supabase requires confirmation, then run this once in the Supabase SQL Editor as project owner:
+
+```sql
+update public.profiles set role='admin' where email='manager@example.com';
+```
+
+Registration always creates a guest. There is no public path to self-assign an admin role.
+
+## Included flows
+
+- Guest email/password signup, login, persistent Supabase sessions, and password reset on the dedicated `accounts.html` page.
+- Hotel room category presentation and date/guest booking form.
+- Atomic SQL reservation creation, actual room assignment, date overlap protection, pending confirmation, and cash/simulated payment statuses.
+- Arrival and departure times, optional guest requests, and management approval before a reservation becomes confirmed.
+- A dedicated management Booking requests queue with explicit Approve booking and Decline request actions; changing a request status notifies the guest.
+- Persistent guest-management message threads with live replies in both interfaces.
+- Guest profile details and printable receipt (browser print dialog offers Save as PDF).
+- Guest reservation history and guest/admin messaging.
+- Admin overview, reservation status management, room category pricing/occupancy, individual rooms, guest list, and payment monitoring.
+- RLS policies and realtime publication for reservations, messages, notifications, and room category updates.
+
+## Payment and deployment
+
+Online payment methods are explicitly simulated. The app never asks for or stores card number, expiration, or CVV. Use a payment gateway and server-side verification before accepting real online payments. Before public deployment, configure Supabase Auth redirect URLs and email settings, validate the SQL on a fresh project, and add appropriate hotel policy and cancellation rules.
