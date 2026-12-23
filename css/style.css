@@ -111,3 +111,16 @@ html{scroll-padding-top:100px}
 .room-state.unavailable{background:#f4deda;color:#8b3027}
 .room-status-table{min-width:560px}
 @media(max-width:600px){.room-status-summary{grid-template-columns:1fr}.room-status-card{padding:14px 16px}.room-status-heading{font-size:20px}}
+.guest-notifications{margin:18px 0 26px;padding:16px 18px;background:#fff;border:1px solid var(--line)}
+.guest-notifications-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.guest-notifications-head h3{font:500 21px var(--serif);margin:0}
+.guest-notification-list{display:grid;gap:8px;max-height:310px;overflow:auto}
+.guest-notification{display:grid;grid-template-columns:9px minmax(0,1fr);gap:10px;padding:11px 12px;background:var(--paper);border-left:3px solid transparent}
+.guest-notification.unread{border-left-color:var(--rust);background:#f8f0eb}
+.notification-dot{width:7px;height:7px;margin-top:5px;border-radius:50%;background:transparent}
+.guest-notification.unread .notification-dot{background:var(--rust)}
+.guest-notification b{font-size:12px}
+.guest-notification p{margin:3px 0;color:#5d5b55;font-size:11px}
+.guest-notification time{color:var(--muted);font-size:9px}
+.notification-empty{margin:0;color:var(--muted);font-size:11px}
+@media(max-width:600px){.guest-notifications{padding:13px}.guest-notifications-head{align-items:flex-start}.guest-notification-list{max-height:none}}
