@@ -25,7 +25,7 @@ create table public.rooms(
 create table public.reservations(
  id uuid primary key default gen_random_uuid(), reservation_reference text not null unique,
  guest_id uuid not null references public.profiles(id), room_id uuid not null references public.rooms(id),
- guest_name text not null, arrival_date date not null, departure_date date not null,
+ guest_name text not null, arrival_date date not null, arrival_time time not null default '15:00', departure_date date not null, departure_time time not null default '11:00', special_requests text not null default '',
  number_of_guests int not null check(number_of_guests>0), total_nights int not null check(total_nights>0),
  total_amount numeric(12,2) not null check(total_amount>=0), payment_method text not null check(payment_method in ('Cash','GCash (simulated)','Maya (simulated)','Credit card (simulated)')),
  reservation_status public.reservation_state not null default 'Pending', payment_status public.payment_state not null default 'Unpaid',
@@ -64,7 +64,7 @@ revoke all on function public.is_admin() from public; grant execute on function 
 create or replace function public.on_signup() returns trigger language plpgsql security definer set search_path=public as $$
 begin insert into public.profiles(id,full_name,email,role) values(new.id,coalesce(new.raw_user_meta_data->>'full_name',''),new.email,'guest'); return new; end $$;
 create trigger auth_user_profile after insert on auth.users for each row execute function public.on_signup();
-create or replace function public.create_reservation(p_category_id uuid,p_arrival date,p_departure date,p_guests int,p_payment_method text,p_guest_name text)
+create or replace function public.create_reservation(p_category_id uuid,p_arrival date,p_departure date,p_arrival_time time,p_departure_time time,p_guests int,p_payment_method text,p_guest_name text,p_special_requests text default '')
 returns jsonb language plpgsql security definer set search_path=public as $$
 declare v_room public.rooms; v_price numeric; v_max int; v_nights int; v_id uuid; v_ref text; v_pay public.payment_state;
 begin
@@ -82,9 +82,19 @@ begin
  order by rm.room_number for update skip locked limit 1;
  if not found then raise exception 'No room is available for those dates.'; end if;
  v_ref:='CM-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10));
- insert into public.reservations(reservation_reference,guest_id,room_id,guest_name,arrival_date,departure_date,number_of_guests,total_nights,total_amount,payment_method,payment_status)
- values(v_ref,auth.uid(),v_room.id,p_guest_name,p_arrival,p_departure,p_guests,v_nights,v_price*v_nights,p_payment_method,v_pay) returning id into v_id;
+ insert into public.reservations(reservation_reference,guest_id,room_id,guest_name,arrival_date,arrival_time,departure_date,departure_time,special_requests,number_of_guests,total_nights,total_amount,payment_method,payment_status)
+ values(v_ref,auth.uid(),v_room.id,p_guest_name,p_arrival,p_arrival_time,p_departure,p_departure_time,left(coalesce(p_special_requests,''),1000),p_guests,v_nights,v_price*v_nights,p_payment_method,v_pay) returning id into v_id;
  insert into public.notifications(user_id,title,message) values(auth.uid(),'Reservation received','Your reservation '||v_ref||' is pending hotel confirmation.');
  return jsonb_build_object('reservation_id',v_id,'reservation_reference',v_ref);
 end $$;
-revoke all on function public.create_reservation(uuid,date,date,int,text,text) from public; grant execute on function public.create_reservation(uuid,date,date,int,text,text) to authenticated;
+revoke all on function public.create_reservation(uuid,date,date,time,time,int,text,text,text) from public; grant execute on function public.create_reservation(uuid,date,date,time,time,int,text,text,text) to authenticated;
+create or replace function public.notify_reservation_approval() returns trigger language plpgsql security definer set search_path=public as $$
+begin
+ if old.reservation_status='Pending' and new.reservation_status='Confirmed' then
+  insert into public.notifications(user_id,title,message) values(new.guest_id,'Reservation confirmed','Management approved reservation '||new.reservation_reference||'.');
+ elsif old.reservation_status='Pending' and new.reservation_status='Cancelled' then
+  insert into public.notifications(user_id,title,message) values(new.guest_id,'Reservation update','Management could not approve reservation '||new.reservation_reference||'. Please contact the hotel if you need help.');
+ end if;
+ return new;
+end $$;
+create trigger reservation_approval_notification after update of reservation_status on public.reservations for each row execute function public.notify_reservation_approval();

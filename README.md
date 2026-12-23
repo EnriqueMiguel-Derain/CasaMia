@@ -10,6 +10,8 @@ A responsive vanilla HTML/CSS/JavaScript hotel reservation system for one hotel,
 4. Put your project URL and anon (publishable) key in `js/config.js`. Never use the service role key in browser code.
 5. Serve this directory with any static web server (ES modules do not run reliably from `file://`). For example: `npx serve .` then open the local URL.
 
+If you already ran the original schema and policies, run `supabase/migration_booking_approval.sql` once. It adds booking times and requests, updates the reservation RPC, and sends a notification when management approves or declines a pending reservation.
+
 Seed the three hotel categories:
 
 ```sql
@@ -34,6 +36,7 @@ Registration always creates a guest. There is no public path to self-assign an a
 - Guest email/password signup, login, persistent Supabase sessions, and password reset.
 - Hotel room category presentation and date/guest booking form.
 - Atomic SQL reservation creation, actual room assignment, date overlap protection, pending confirmation, and cash/simulated payment statuses.
+- Arrival and departure times, optional guest requests, and management approval before a reservation becomes confirmed.
 - Guest profile details and printable receipt (browser print dialog offers Save as PDF).
 - Guest reservation history and guest/admin messaging.
 - Admin overview, reservation status management, room category pricing/occupancy, individual rooms, guest list, and payment monitoring.
