@@ -212,3 +212,18 @@ html{scroll-padding-top:100px}
  .account-receipt.open .receipt-footer,#detail-dialog[open] .receipt-footer{margin-top:5mm!important;padding-top:3mm!important}
 }
 @media print{.account-receipt.open .receipt-topbar .brand,#detail-dialog[open] .receipt-topbar .brand{margin-bottom:0!important}}
+.guest-notifications{padding:0!important;overflow:hidden}
+.notifications-toggle{width:100%;display:flex;align-items:center;gap:12px;padding:15px 17px;border:0;background:#fff;color:var(--ink);text-align:left;cursor:pointer}
+.notifications-toggle:hover{background:#fbf8f2}
+.notifications-symbol{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:#f3e8e0;color:var(--rust);font-size:17px}
+.notifications-toggle-copy{display:grid;gap:1px;flex:1;min-width:0}
+.notifications-toggle-copy b{font:500 16px var(--serif)}
+.notifications-toggle-copy small{font-size:10px;color:var(--muted)}
+.notification-count{min-width:22px;height:22px;display:grid;place-items:center;padding:0 6px;border-radius:12px;background:var(--rust);color:#fff;font-size:10px;font-weight:700}
+.notifications-chevron{color:var(--muted);font-size:18px;transition:transform .2s}
+.notifications-toggle[aria-expanded="true"] .notifications-chevron{transform:rotate(180deg)}
+.guest-notification-panel{padding:0 15px 14px;border-top:1px solid var(--line)}
+.guest-notifications-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0 8px;font-size:11px;font-weight:600}
+.guest-notifications-head .text-link{border:0;background:none;font-size:10px}
+.guest-notification-panel .guest-notification-list{max-height:300px;overflow:auto}
+@media(max-width:600px){.notifications-toggle{padding:13px}.guest-notification-panel{padding:0 11px 11px}}
