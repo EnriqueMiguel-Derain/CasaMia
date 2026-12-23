@@ -33,7 +33,7 @@ Registration always creates a guest. There is no public path to self-assign an a
 
 ## Included flows
 
-- Guest email/password signup, login, persistent Supabase sessions, and password reset.
+- Guest email/password signup, login, persistent Supabase sessions, and password reset on the dedicated `accounts.html` page.
 - Hotel room category presentation and date/guest booking form.
 - Atomic SQL reservation creation, actual room assignment, date overlap protection, pending confirmation, and cash/simulated payment statuses.
 - Arrival and departure times, optional guest requests, and management approval before a reservation becomes confirmed.
