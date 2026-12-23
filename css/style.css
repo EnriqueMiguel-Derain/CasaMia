@@ -80,6 +80,15 @@ html{scroll-padding-top:100px}
 .remove-room{min-height:32px;padding:6px 11px;border:1px solid #e4cfc5;background:#fff;color:#93432e;font-size:10px}
 .remove-room:hover{background:#f8eee9}
 .edit-room{min-height:32px;padding:6px 11px;background:#282822;color:#fff;font-size:10px}
+.rooms-dialog{position:fixed;width:min(1280px,calc(100vw - 32px));max-width:none;max-height:calc(100vh - 32px);padding:0;overflow:auto;background:var(--paper)}
+.rooms-dialog .section{padding:clamp(32px,5vw,64px) clamp(20px,5vw,68px)}
+.rooms-dialog .section-heading{margin-bottom:26px;padding-right:30px}
+.rooms-dialog .section h2{font-size:clamp(38px,4vw,52px)}
+.rooms-dialog>.dialog-close{position:sticky;float:right;top:10px;right:10px;z-index:3;margin:10px 12px -42px 0;width:34px;height:34px;background:#fff;border:1px solid var(--line);border-radius:50%;font-size:23px;line-height:1}
+.rooms-dialog .room-grid{gap:18px}
+.rooms-dialog .room-photo{height:clamp(150px,20vw,235px)}
+.rooms-dialog::backdrop{background:#201c17a6}
+@media(max-width:650px){.rooms-dialog{width:calc(100vw - 20px);max-height:calc(100vh - 20px)}.rooms-dialog .section{padding:30px 16px}.rooms-dialog .room-grid{grid-template-columns:1fr;gap:14px}.rooms-dialog .room-photo{height:210px}.rooms-dialog .room-info p{min-height:0}.rooms-dialog .room-meta{gap:10px;flex-wrap:wrap}}
 .toast{z-index:1100;bottom:82px;right:22px}
 .booking-success-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#e6eee2;color:#526e49;font-size:23px;font-weight:700;margin-bottom:18px}
 @media(max-width:580px){.toast{bottom:72px;right:14px;max-width:calc(100vw - 28px)}}
