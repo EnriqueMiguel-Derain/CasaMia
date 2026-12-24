@@ -52,11 +52,19 @@ alter table public.reservations add column if not exists arrival_time time not n
 alter table public.reservations add column if not exists departure_time time not null default '11:00';
 alter table public.reservations add column if not exists special_requests text not null default '';
 -- PostgreSQL exclusion constraint makes confirmed / occupied dates conflict-safe, including concurrent writes.
+-- Use a new name so a leftover index named reservation_no_overlap from an earlier partial run cannot block setup.
 do $$ begin
- alter table public.reservations add constraint reservation_no_overlap exclude using gist
-  (room_id with =, daterange(arrival_date,departure_date,'[)') with &&)
-  where (reservation_status in ('Confirmed','Checked-In'));
-exception when duplicate_object then null; end $$;
+ if not exists(
+  select 1 from pg_constraint
+  where conrelid='public.reservations'::regclass
+   and conname in ('reservation_no_overlap','reservations_room_date_overlap_excl')
+   and contype='x'
+ ) then
+  alter table public.reservations add constraint reservations_room_date_overlap_excl exclude using gist
+   (room_id with =, daterange(arrival_date,departure_date,'[)') with &&)
+   where (reservation_status in ('Confirmed','Checked-In'));
+ end if;
+exception when duplicate_object or duplicate_table then null; end $$;
 create index if not exists reservations_guest_idx on public.reservations(guest_id,created_at desc);
 create index if not exists reservations_dates_idx on public.reservations(arrival_date,departure_date);
 create table if not exists public.payments(
