@@ -13,6 +13,8 @@ create table if not exists public.profiles(
 alter table public.profiles add column if not exists nickname text not null default '';
 alter table public.profiles add column if not exists phone_number text;
 alter table public.profiles add column if not exists address text;
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists banner_url text;
 create table if not exists public.room_categories(
  id uuid primary key default gen_random_uuid(), name text not null unique,
  description text not null default '', price_per_night numeric(10,2) not null check(price_per_night>=0),
